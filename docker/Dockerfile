@@ -26,7 +26,7 @@
 # "June 15, 2026" — English, with no error anywhere. A missing translation that returns English is
 # far worse than one that throws, and it is precisely the failure this package exists to notice.
 
-FROM php:8.5-cli-alpine
+FROM php:8.6-cli-alpine
 
 # Build dependencies are virtual so they can be dropped again; only the shared libraries the
 # extensions link against stay. That difference is most of the size.
