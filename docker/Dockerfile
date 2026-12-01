@@ -33,9 +33,13 @@ FROM php:8.6-cli-alpine
 #
 # `calendar` gives Julian Day and Easter, `intl` every locale-aware rendering. Both are hard
 # requirements of the package rather than conveniences — see composer.json.
-RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev libzip-dev sqlite-dev \
-    && docker-php-ext-install -j"$(nproc)" calendar intl pdo_sqlite zip \
-    && apk add --no-cache bash git icu-data-full icu-libs libzip sqlite-libs \
+#
+# `mbstring` was compiled into the PHP 8.5 images and is not in the 8.6 ones. Without it Pint
+# refuses to start, Termwind fatals, and the generators silently produce different data, so
+# sync-check reports everything stale.
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev libzip-dev oniguruma-dev sqlite-dev \
+    && docker-php-ext-install -j"$(nproc)" calendar intl mbstring pdo_sqlite zip \
+    && apk add --no-cache bash git icu-data-full icu-libs libzip oniguruma sqlite-libs \
     && apk del .build-deps
 
 # The whole point of the image. Copied on its own so this layer rebuilds when the pin moves and not
