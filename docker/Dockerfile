@@ -40,12 +40,23 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev libzip-dev sql
 
 # The whole point of the image. Copied on its own so this layer rebuilds when the pin moves and not
 # when a source file changes.
+#
+# Built from the PECL release tarball with phpize rather than `pecl install`: PHP 8.6 no longer
+# bundles PEAR, so the official 8.6 images ship no `pecl` command at all.
 COPY resources/tzdata-version.txt /tmp/tzdata-version.txt
 RUN apk add --no-cache --virtual .pecl-deps $PHPIZE_DEPS \
-    && pecl install "timezonedb-$(cat /tmp/tzdata-version.txt)" \
+    && mkdir -p /tmp/timezonedb \
+    && curl -fsSL "https://pecl.php.net/get/timezonedb-$(cat /tmp/tzdata-version.txt).tgz" \
+        | tar -xz --strip-components=1 -C /tmp/timezonedb \
+    && cd /tmp/timezonedb \
+    && phpize \
+    && ./configure \
+    && make -j"$(nproc)" \
+    && make install \
     && docker-php-ext-enable timezonedb \
+    && cd / \
     && apk del .pecl-deps \
-    && rm -rf /tmp/pear /tmp/tzdata-version.txt
+    && rm -rf /tmp/timezonedb /tmp/tzdata-version.txt
 
 # Fail the build rather than hand over an image that is quietly wrong. Without this the pin could
 # silently fail to load, every check inside would skip, and a skip looks exactly like a pass.
