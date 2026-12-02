@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`resources/tzdata-version.txt`) and the generated files' version stamps move. The `php:8.5` image now
   bundles 2026.6, so the container's pin check refused the old 2026.5 pin.
 
+- **The development container runs PHP 8.6.** Three things had to move with it. The test stack is
+  Pest 5 and PHPUnit 13, because every paratest release that accepts PHP 8.6 requires PHPUnit 13.4;
+  Pest 5 still supports PHP 8.4 and up, so the package's own `^8.5` floor is unchanged. `timezonedb`
+  is built from its PECL release tarball with `phpize`, because the 8.6 images no longer bundle PEAR
+  and have no `pecl` command. And `mbstring` is built into the image, because the 8.6 images no
+  longer compile it in, and without it Pint refused to start and the generators produced different
+  data. The suite records the same per-test assertions under Pest 5 as under Pest 4.
+
 ## [0.1.11] - 2026-10-20
 
 ### Changed

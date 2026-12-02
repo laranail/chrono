@@ -85,11 +85,13 @@ to passing. It is a development environment: nothing is published to a registry,
 Or install the release on your own PHP, which two commands do:
 
 ```bash
-pecl install timezonedb-2026.3
+pecl install timezonedb-2026.6
 echo 'extension=timezonedb.so' > "$(php-config --ini-dir)/99-timezonedb.ini"
 ```
 
-Delete that `.ini` to go back to the database your PHP ships. The skip message prints both commands
+Delete that `.ini` to go back to the database your PHP ships. A PHP built without PEAR has no
+`pecl` command (the official PHP 8.6 Docker images are one); there, build the release tarball with
+`phpize`, `./configure`, `make` and `make install`, as `docker/Dockerfile` does. The skip message prints both commands
 with the currently pinned release substituted in, so it stays right as the pin moves.
 
 Worth doing if you touch the generators or the alias map; unnecessary otherwise, since CI runs it on
