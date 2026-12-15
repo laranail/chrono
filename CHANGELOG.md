@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer compile it in, and without it Pint refused to start and the generators produced different
   data. The suite records the same per-test assertions under Pest 5 as under Pest 4.
 
+### Fixed
+
+- The README sent vulnerability reports to `opensource@simtabi.com`, the community inbox. It now names
+  `security@simtabi.com`, the dedicated disclosure address.
+
 ## [0.1.11] - 2026-10-20
 
 ### Changed
